@@ -1,0 +1,25 @@
+{
+  "name": "pds-frontend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.1.2",
+    "axios": "^1.20.0",
+    "install": "^0.13.0",
+    "lucide-react": "^1.52.0",
+    "npm": "^11.21.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "react-router-dom": "^7.18.4",
+    "vite": "^8.3.3",
+    "zustand": "^5.0.15"
+  }
+}
