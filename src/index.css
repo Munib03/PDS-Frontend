@@ -1,0 +1,156 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: #20212d;
+  background: #eef1f7;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: linear-gradient(135deg, #e7e9f8, #f7f8fb);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 410px;
+  padding: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.68);
+  box-shadow: 0 18px 45px rgba(42, 45, 80, 0.12);
+  backdrop-filter: blur(14px);
+}
+
+.brand-mark {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 22px;
+  border-radius: 12px;
+  background: #302b72;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.auth-card h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+}
+
+.auth-subtitle {
+  margin: 0 0 24px;
+  color: #737687;
+  font-size: 14px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.auth-form label {
+  margin-top: 8px;
+  color: #464858;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.auth-form input {
+  width: 100%;
+  padding: 12px 13px;
+  border: 1px solid rgba(150, 153, 175, 0.35);
+  border-radius: 9px;
+  outline: none;
+  background: rgba(255, 255, 255, 0.72);
+  color: #20212d;
+}
+
+.auth-form input:focus {
+  border-color: #7770d8;
+  box-shadow: 0 0 0 3px rgba(119, 112, 216, 0.14);
+}
+
+.name-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.name-fields div {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.primary-button {
+  margin-top: 14px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 9px;
+  background: #302b72;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.primary-button:hover {
+  background: #413b8d;
+}
+
+.primary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.form-error {
+  margin: 8px 0 0;
+  color: #bd3e4c;
+  font-size: 14px;
+}
+
+.auth-footer {
+  margin: 22px 0 0;
+  color: #737687;
+  font-size: 14px;
+  text-align: center;
+}
+
+.auth-footer a {
+  color: #302b72;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-footer a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+  .auth-card {
+    padding: 28px 22px;
+  }
+
+  .name-fields {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
