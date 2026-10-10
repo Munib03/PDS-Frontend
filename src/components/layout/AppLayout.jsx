@@ -1,14 +1,10 @@
-import Sidebar from "./sidebar";
-import Header from "./Header";
+import Sidebar from "./Sidebar"
 
 export default function AppLayout({ children }) {
   return (
     <div className="app-layout">
       <Sidebar />
-      <div className="app-content">
-        <Header />
-        <main className="page-content">{children}</main>
-      </div>
+      <main className="app-main">{children}</main>
     </div>
   )
 }

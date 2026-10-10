@@ -4,6 +4,15 @@ import Signup from "./pages/Signup"
 import VerifyEmail from "./pages/VerifyEmail"
 import Dashboard from "./pages/Dashboard"
 import ProtectedRoute from "./components/auth/ProtectedRoutes"
+import AppLayout from "./components/layout/AppLayout"
+
+function ProtectedLayout({ children }) {
+  return (
+    <ProtectedRoute>
+      <AppLayout>{children}</AppLayout>
+    </ProtectedRoute>
+  )
+}
 
 export default function App() {
   return (
@@ -15,9 +24,9 @@ export default function App() {
       <Route
         path="/dashboard"
         element={
-          <ProtectedRoute>
+          <ProtectedLayout>
             <Dashboard />
-          </ProtectedRoute>
+          </ProtectedLayout>
         }
       />
       <Route path="*" element={<Navigate to="/login" replace />} />
