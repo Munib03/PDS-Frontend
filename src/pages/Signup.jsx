@@ -7,6 +7,7 @@ export default function Signup() {
   const [form, setForm] = useState({
     firstname: "",
     lastname: "",
+    phone: "",
     email: "",
     password: "",
   })
@@ -33,28 +34,41 @@ export default function Signup() {
   }
 
   return (
-    <main className="auth-page">
+    <main className="auth-split">
+      <section className="auth-showcase">
+        <h1>Protect your work with confidence.</h1>
+        <p>Check documents, review similarity results, and keep your work original.</p>
+      </section>
+
       <section className="auth-card">
-        <h1>Create account</h1>
-        <p className="auth-subtitle">Create your plagiarism detection account</p>
+        <h2>Create account</h2>
+        <p className="auth-subtitle">Enter your details to get started.</p>
 
         <form className="auth-form" onSubmit={handleSubmit}>
           <div className="name-fields">
             <div>
               <label htmlFor="firstname">First name</label>
-              <input id="firstname" name="firstname" value={form.firstname} onChange={handleChange} required />
+              <input id="firstname" placeholder="Hedayatullah" name="firstname" value={form.firstname} onChange={handleChange} required />
             </div>
             <div>
               <label htmlFor="lastname">Last name</label>
-              <input id="lastname" name="lastname" value={form.lastname} onChange={handleChange} required />
+              <input id="lastname" placeholder="Yamin" name="lastname" value={form.lastname} onChange={handleChange} required />
             </div>
           </div>
 
+          <label htmlFor="signup-phone">Phone number</label>
+          <input id="signup-phone" placeholder="0799000000" name="phone" type="tel" value={form.phone} 
+                  onChange={handleChange} required />
+
           <label htmlFor="signup-email">Email</label>
-          <input id="signup-email" name="email" type="email" value={form.email} onChange={handleChange} required />
+          <input id="signup-email" name="email" type="email" 
+                  placeholder="someone@example.com"
+                  value={form.email} onChange={handleChange} required />
 
           <label htmlFor="signup-password">Password</label>
-          <input id="signup-password" name="password" type="password" value={form.password} onChange={handleChange} required />
+          <input id="signup-password"
+                placeholder="**********" 
+                name="password" type="password" value={form.password} onChange={handleChange} minLength={8} required />
 
           {error && <p className="form-error">{error}</p>}
 
@@ -66,6 +80,8 @@ export default function Signup() {
         <p className="auth-footer">
           Already have an account? <Link to="/login">Sign in</Link>
         </p>
+
+  
       </section>
     </main>
   )

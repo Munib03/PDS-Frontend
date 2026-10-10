@@ -1,20 +1,11 @@
 import { useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "../components/ui/dialog"
-import { Input } from "../components/ui/input"
-import { Button } from "../components/ui/button"
 import { verifyEmail } from "../api/auth"
 import useAuthStore from "../stores/authStore"
 
 export default function VerifyEmail() {
-  const navigate = useNavigate()
   const location = useLocation()
+  const navigate = useNavigate()
   const setAuth = useAuthStore((state) => state.setAuth)
   const email = new URLSearchParams(location.search).get("email") || ""
 
@@ -22,7 +13,7 @@ export default function VerifyEmail() {
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
 
-  async function handleVerify(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     setError("")
     setLoading(true)
@@ -32,7 +23,9 @@ export default function VerifyEmail() {
       setAuth(data.token, data.user)
       navigate("/dashboard")
     } catch (requestError) {
-      setError(requestError.response?.data?.message || "Invalid verification code")
+      setError(
+        requestError.response?.data?.message || "The verification code is invalid.",
+      )
     } finally {
       setLoading(false)
     }
@@ -40,34 +33,38 @@ export default function VerifyEmail() {
 
   return (
     <main className="auth-page">
-      <Dialog open={true} onOpenChange={() => navigate("/signup")}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Check your email</DialogTitle>
-            <DialogDescription>
-              Enter the verification code sent to {email}.
-            </DialogDescription>
-          </DialogHeader>
+      <section className="verification-card">
+        <h1>Verify your email</h1>
+        <p>
+          Enter the code sent to <strong>{email}</strong>.
+        </p>
 
-          <form onSubmit={handleVerify} className="auth-form">
-            <label htmlFor="verification-code">Verification code</label>
-            <Input
-              id="verification-code"
-              value={code}
-              onChange={(event) => setCode(event.target.value)}
-              placeholder="Enter your code"
-              inputMode="numeric"
-              required
-            />
+        <form onSubmit={handleSubmit} className="auth-form">
+          <label htmlFor="verification-code">Verification code</label>
+          <input
+            id="verification-code"
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+            placeholder="Enter verification code"
+            inputMode="numeric"
+            required
+          />
 
-            {error && <p className="form-error">{error}</p>}
+          {error && <p className="form-error">{error}</p>}
 
-            <Button type="submit" disabled={loading}>
-              {loading ? "Verifying..." : "Verify email"}
-            </Button>
-          </form>
-        </DialogContent>
-      </Dialog>
+          <button className="primary-button" type="submit" disabled={loading}>
+            {loading ? "Verifying..." : "Verify email"}
+          </button>
+        </form>
+
+        <button
+          className="back-button"
+          type="button"
+          onClick={() => navigate("/signup")}
+        >
+          Back to signup
+        </button>
+      </section>
     </main>
   )
 }

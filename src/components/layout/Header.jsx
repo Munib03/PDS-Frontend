@@ -1,4 +1,4 @@
-  import { useNavigate } from "react-router-dom"
+import { useNavigate } from "react-router-dom"
 import useAuthStore from "../../stores/authStore"
 
 export default function Header() {
@@ -8,7 +8,7 @@ export default function Header() {
 
   function handleLogout() {
     logout()
-    navigate("/login")
+    navigate("/login", { replace: true })
   }
 
   return (
@@ -19,7 +19,7 @@ export default function Header() {
       </div>
 
       <div className="header-user">
-        <span>{user?.name || user?.email || "User"}</span>
+        <span>{user?.firstname || user?.email || "User"}</span>
         <button onClick={handleLogout}>Logout</button>
       </div>
     </header>

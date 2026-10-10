@@ -6,7 +6,7 @@ import useAuthStore from "../stores/authStore"
 export default function Login() {
   const navigate = useNavigate()
   const setAuth = useAuthStore((state) => state.setAuth)
-  const [form, setForm] = useState({ email: "", password: "" })
+  const [form, setForm] = useState({ phone: "", password: "" })
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
 
@@ -22,7 +22,7 @@ export default function Login() {
     try {
       const data = await loginUser(form)
       setAuth(data.token, data.user)
-      navigate("/dashboard")
+      navigate("/dashboard", { replace: true })
     } catch (requestError) {
       setError(requestError.response?.data?.message || "Login failed")
     } finally {
@@ -31,17 +31,38 @@ export default function Login() {
   }
 
   return (
-    <main className="auth-page">
+    <main className="auth-split">
+      <section className="auth-showcase">
+        <h1>Your documents deserve originality.</h1>
+        <p>Sign in to manage plagiarism checks and review document reports.</p>
+      </section>
+
       <section className="auth-card">
-        <h1>Welcome back</h1>
-        <p className="auth-subtitle">Sign in to your plagiarism detection account</p>
+        <h2>Welcome back</h2>
+        <p className="auth-subtitle">Sign in to continue to your account.</p>
 
         <form className="auth-form" onSubmit={handleSubmit}>
-          <label htmlFor="login-email">Email</label>
-          <input id="login-email" name="email" type="email" value={form.email} onChange={handleChange} required />
+          <label htmlFor="login-phone">Phone number</label>
+          <input
+            id="login-phone"
+            name="phone"
+            type="tel"
+            value={form.phone}
+            onChange={handleChange}
+            placeholder="Enter your phone number"
+            required
+          />
 
           <label htmlFor="login-password">Password</label>
-          <input id="login-password" name="password" type="password" value={form.password} onChange={handleChange} required />
+          <input
+            id="login-password"
+            name="password"
+            type="password"
+            value={form.password}
+            onChange={handleChange}
+            placeholder="Enter your password"
+            required
+          />
 
           {error && <p className="form-error">{error}</p>}
 
