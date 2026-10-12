@@ -1,32 +1,36 @@
-import { NavLink, useNavigate } from "react-router-dom"
-import useAuthStore from "../../stores/authStore"
+import { NavLink, useNavigate } from "react-router-dom";
+import useAuthStore from "../../stores/authStore";
 
 const links = [
   { path: "/ai-chat", label: "AI Chat", icon: "✦" },
   { path: "/dashboard", label: "Dashboard", icon: "▦" },
   { path: "/documents", label: "Documents", icon: "▤" },
   { path: "/reports", label: "Reports", icon: "▥" },
-]
+];
 
 export default function Sidebar() {
-  const navigate = useNavigate()
-  const user = useAuthStore((state) => state.user)
-  const logout = useAuthStore((state) => state.logout)
+  const navigate = useNavigate();
+  const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
+
+  const displayName = user?.firstname || user?.firstName || "User";
+  const email = user?.email || "Account settings";
+  const avatarLetter = displayName.charAt(0).toUpperCase();
 
   function handleLogout() {
-    logout()
-    navigate("/login", { replace: true })
+    logout();
+    navigate("/login", { replace: true });
   }
 
-  const displayName = user?.firstname || user?.firstName || "User"
-  const email = user?.email || "Account settings"
-  const avatarLetter = displayName.charAt(0).toUpperCase()
+  function handleProfileClick() {
+    navigate("/profile");
+  }
 
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
         <div className="sidebar-logo">P</div>
-        <div>
+        <div className="sidebar-brand-text">
           <strong>PDS</strong>
           <span>Plagiarism Detection</span>
         </div>
@@ -52,18 +56,18 @@ export default function Sidebar() {
       </nav>
 
       <div className="sidebar-bottom">
-        <NavLink
-          to="/profile"
-          className={({ isActive }) =>
-            isActive ? "sidebar-profile active" : "sidebar-profile"
-          }
+        <button
+          className="sidebar-profile"
+          type="button"
+          onClick={handleProfileClick}
+          aria-label="Open profile"
         >
           <span className="profile-avatar">{avatarLetter}</span>
           <span className="profile-details">
             <strong>{displayName}</strong>
             <small>{email}</small>
           </span>
-        </NavLink>
+        </button>
 
         <button className="sidebar-logout" type="button" onClick={handleLogout}>
           <span aria-hidden="true">↪</span>
@@ -71,5 +75,5 @@ export default function Sidebar() {
         </button>
       </div>
     </aside>
-  )
+  );
 }

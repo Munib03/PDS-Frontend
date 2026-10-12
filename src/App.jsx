@@ -8,6 +8,7 @@ import Reports from "./pages/Reports";
 import ProtectedRoute from "./components/auth/ProtectedRoutes";
 import AppLayout from "./components/layout/AppLayout";
 import Assistant from "./pages/Assistant";
+import Profile from "./pages/Profile";
 
 function ProtectedLayout({ children }) {
   return (
@@ -66,6 +67,15 @@ export default function App() {
         element={
           <ProtectedLayout>
             <Assistant />
+          </ProtectedLayout>
+        }
+      />
+
+      <Route
+        path="/profile"
+        element={
+          <ProtectedLayout>
+            <Profile />
           </ProtectedLayout>
         }
       />
