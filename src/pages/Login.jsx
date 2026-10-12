@@ -1,32 +1,32 @@
-import { useState } from "react"
-import { Link, useNavigate } from "react-router-dom"
-import { loginUser } from "../api/auth"
-import useAuthStore from "../stores/authStore"
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { loginUser } from "../api/auth";
+import useAuthStore from "../stores/authStore";
 
 export default function Login() {
-  const navigate = useNavigate()
-  const setAuth = useAuthStore((state) => state.setAuth)
-  const [form, setForm] = useState({ phone: "", password: "" })
-  const [error, setError] = useState("")
-  const [loading, setLoading] = useState(false)
+  const navigate = useNavigate();
+  const setAuth = useAuthStore((state) => state.setAuth);
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   function handleChange(event) {
-    setForm({ ...form, [event.target.name]: event.target.value })
+    setForm({ ...form, [event.target.name]: event.target.value });
   }
 
   async function handleSubmit(event) {
-    event.preventDefault()
-    setError("")
-    setLoading(true)
+    event.preventDefault();
+    setError("");
+    setLoading(true);
 
     try {
-      const data = await loginUser(form)
-      setAuth(data.token, data.user)
-      navigate("/dashboard", { replace: true })
+      const data = await loginUser(form);
+      setAuth(data.token, data.user);
+      navigate("/dashboard", { replace: true });
     } catch (requestError) {
-      setError(requestError.response?.data?.message || "Login failed")
+      setError(requestError.response?.data?.message || "Login failed");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   }
 
@@ -42,14 +42,14 @@ export default function Login() {
         <p className="auth-subtitle">Sign in to continue to your account.</p>
 
         <form className="auth-form" onSubmit={handleSubmit}>
-          <label htmlFor="login-phone">Phone number</label>
+          <label htmlFor="login-email">Email</label>
           <input
-            id="login-phone"
-            name="phone"
-            type="tel"
-            value={form.phone}
+            id="login-email"
+            name="email"
+            type="email"
+            value={form.email}
             onChange={handleChange}
-            placeholder="Enter your phone number"
+            placeholder="Enter your email"
             required
           />
 
@@ -76,5 +76,5 @@ export default function Login() {
         </p>
       </section>
     </main>
-  )
+  );
 }

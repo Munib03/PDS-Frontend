@@ -7,6 +7,7 @@ import Documents from "./pages/Documents";
 import Reports from "./pages/Reports";
 import ProtectedRoute from "./components/auth/ProtectedRoutes";
 import AppLayout from "./components/layout/AppLayout";
+import Assistant from "./pages/Assistant";
 
 function ProtectedLayout({ children }) {
   return (
@@ -56,6 +57,15 @@ export default function App() {
         element={
           <ProtectedLayout>
             <Reports />
+          </ProtectedLayout>
+        }
+      />
+
+      <Route
+        path="/ai-chat"
+        element={
+          <ProtectedLayout>
+            <Assistant />
           </ProtectedLayout>
         }
       />
