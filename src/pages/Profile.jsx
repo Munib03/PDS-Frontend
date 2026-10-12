@@ -51,14 +51,6 @@ export default function Profile() {
           <p className="profile-completion-text">
             Add your phone number and complete your profile details.
           </p>
-
-          <div className="profile-account-status">
-            <span className="profile-status-dot" />
-            <span>
-              <strong>Account active</strong>
-              <small>Ready to check documents</small>
-            </span>
-          </div>
         </aside>
 
         <form className="profile-card" onSubmit={handleSubmit}>
