@@ -157,11 +157,18 @@ export default function Documents() {
     fileInputRef.current?.click();
   }
 
+  const MAX_FILE_SIZE = 30 * 1024 * 1024;
+
   async function handleFileChange(event) {
     const file = event.target.files?.[0];
     event.target.value = "";
 
     if (!file) return;
+
+    if (file.size > MAX_FILE_SIZE) {
+      toast.error("File size must be 30 MB or less.");
+      return;
+    }
 
     try {
       setUploading(true);
@@ -175,22 +182,21 @@ export default function Documents() {
 
       const normalizedDocument = normalizeDocument(uploadedDocument);
 
-      if (!normalizedDocument.id) {
-        throw new Error("The server did not return a document ID");
-      }
-
       setDocuments((currentDocuments) => [
         normalizedDocument,
         ...currentDocuments,
       ]);
+
       toast.success("Document uploaded successfully");
     } catch (error) {
-      toast.error(getErrorMessage(error, "Unable to upload the document."));
+      toast.error(
+        error?.response?.data?.message || "Unable to upload the document.",
+      );
     } finally {
       setUploading(false);
     }
   }
-
+  
   async function handleAnalyze(id) {
     if (!id) {
       toast.error("This document has no valid ID");
