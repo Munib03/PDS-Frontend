@@ -1,9 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
-import { deleteDocument, getDocuments, uploadDocument } from "../api/documents";
+import {
+  analyzeDocument,
+  deleteDocument,
+  getDocuments,
+  uploadDocument,
+} from "../api/documents";
 
 function formatDate(value) {
   if (!value) return "—";
+
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
 
@@ -14,7 +20,7 @@ function formatDate(value) {
   });
 }
 
-function getRecords(response) {
+function extractDocuments(response) {
   if (Array.isArray(response)) return response;
   if (Array.isArray(response?.docs)) return response.docs;
   if (Array.isArray(response?.documents)) return response.documents;
@@ -24,12 +30,12 @@ function getRecords(response) {
   return [];
 }
 
-function getDocumentSource(document) {
+function getSource(document) {
   return document?.document || document?.data?.document || document;
 }
 
 function getDocumentName(document) {
-  const source = getDocumentSource(document);
+  const source = getSource(document);
 
   return (
     source?.document_name ||
@@ -47,7 +53,7 @@ function getDocumentName(document) {
 }
 
 function getDocumentType(document, name) {
-  const source = getDocumentSource(document);
+  const source = getSource(document);
   const mimeType =
     source?.document_type || source?.mime_type || source?.mimetype;
 
@@ -61,7 +67,7 @@ function getDocumentType(document, name) {
 }
 
 function normalizeDocument(document) {
-  const source = getDocumentSource(document);
+  const source = getSource(document);
   const name = getDocumentName(document);
 
   return {
@@ -88,12 +94,14 @@ function getErrorMessage(error, fallback) {
 
 export default function Documents() {
   const fileInputRef = useRef(null);
+  const actionMenuRef = useRef(null);
   const [documents, setDocuments] = useState([]);
   const [search, setSearch] = useState("");
   const [openMenuId, setOpenMenuId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
+  const [analyzingId, setAnalyzingId] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -101,7 +109,7 @@ export default function Documents() {
     async function loadDocuments() {
       try {
         const response = await getDocuments();
-        const records = getRecords(response);
+        const records = extractDocuments(response);
         const normalizedDocuments = records
           .map(normalizeDocument)
           .filter((document) => document.id);
@@ -123,6 +131,20 @@ export default function Documents() {
     };
   }, []);
 
+  useEffect(() => {
+    function handleOutsideClick(event) {
+      if (
+        actionMenuRef.current &&
+        !actionMenuRef.current.contains(event.target)
+      ) {
+        setOpenMenuId(null);
+      }
+    }
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, []);
+
   const filteredDocuments = useMemo(() => {
     const query = search.trim().toLowerCase();
 
@@ -138,10 +160,12 @@ export default function Documents() {
   async function handleFileChange(event) {
     const file = event.target.files?.[0];
     event.target.value = "";
+
     if (!file) return;
 
     try {
       setUploading(true);
+
       const response = await uploadDocument(file);
       const uploadedDocument =
         response?.document ||
@@ -155,12 +179,35 @@ export default function Documents() {
         throw new Error("The server did not return a document ID");
       }
 
-      setDocuments((current) => [normalizedDocument, ...current]);
+      setDocuments((currentDocuments) => [
+        normalizedDocument,
+        ...currentDocuments,
+      ]);
       toast.success("Document uploaded successfully");
     } catch (error) {
       toast.error(getErrorMessage(error, "Unable to upload the document."));
     } finally {
       setUploading(false);
+    }
+  }
+
+  async function handleAnalyze(id) {
+    if (!id) {
+      toast.error("This document has no valid ID");
+      return;
+    }
+
+    try {
+      setAnalyzingId(id);
+      setOpenMenuId(null);
+      await analyzeDocument(id);
+      toast.success("Plagiarism analysis started successfully");
+    } catch (error) {
+      toast.error(
+        getErrorMessage(error, "Unable to start plagiarism analysis."),
+      );
+    } finally {
+      setAnalyzingId(null);
     }
   }
 
@@ -177,8 +224,10 @@ export default function Documents() {
       setOpenMenuId(null);
       await deleteDocument(id);
 
-      setDocuments((current) =>
-        current.filter((document) => String(document.id) !== String(id)),
+      setDocuments((currentDocuments) =>
+        currentDocuments.filter(
+          (document) => String(document.id) !== String(id),
+        ),
       );
       toast.success("Document deleted successfully");
     } catch (error) {
@@ -247,15 +296,18 @@ export default function Documents() {
                   <span>{document.date}</span>
                 </div>
 
-                <div className="document-actions">
+                <div
+                  className="document-actions"
+                  ref={openMenuId === document.id ? actionMenuRef : null}
+                >
                   <button
                     className="document-action-button"
                     type="button"
-                    aria-label={`Open actions for ${document.name}`}
+                    aria-label={`More actions for ${document.name}`}
                     aria-expanded={openMenuId === document.id}
                     onClick={() =>
-                      setOpenMenuId((current) =>
-                        current === document.id ? null : document.id,
+                      setOpenMenuId((currentId) =>
+                        currentId === document.id ? null : document.id,
                       )
                     }
                   >
@@ -269,12 +321,22 @@ export default function Documents() {
                   {openMenuId === document.id && (
                     <div className="document-action-menu">
                       <button
+                        className="analyze-document-button"
+                        type="button"
+                        disabled={analyzingId === document.id}
+                        onClick={() => handleAnalyze(document.id)}
+                      >
+                        {analyzingId === document.id
+                          ? "Analyzing..."
+                          : "Run PDS check"}
+                      </button>
+
+                      <button
                         className="delete-document-button"
                         type="button"
                         disabled={deletingId === document.id}
                         onClick={() => handleDelete(document.id)}
                       >
-                        <span className="delete-icon" aria-hidden="true" />
                         {deletingId === document.id
                           ? "Deleting..."
                           : "Delete document"}

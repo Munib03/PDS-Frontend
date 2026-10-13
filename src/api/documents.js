@@ -34,8 +34,16 @@ export async function getDocument(id) {
 }
 
 export async function deleteDocument(id) {
-  if (!id)
-    throw new Error("Document ID is missing!");
-  
+  if (!id) throw new Error("Document ID is missing!");
+
   await api.delete(`/docs/${id}`);
+}
+
+export async function analyzeDocument(documentId) {
+  if (!documentId) {
+    throw new Error("Document ID is missing");
+  }
+
+  const response = await api.get(`/docs/analyze/${documentId}`);
+  return response.data;
 }
