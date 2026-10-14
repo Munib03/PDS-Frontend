@@ -1532,8 +1532,8 @@ a.source-row:hover {
   outline: none;
   background: #ffffff;
   color: #20212d;
-  font: inherit;
-  font-size: 13px;
+  font: 'Arial';
+  font-size: 15px;
 }
 
 .assistant-message-form textarea::placeholder {
@@ -1604,4 +1604,74 @@ a.source-row:hover {
   .assistant-message-form .primary-button {
     width: 100%;
   }
+}
+
+.assistant-message .message-content {
+  overflow-wrap: anywhere;
+}
+
+.assistant-message .message-content > :first-child {
+  margin-top: 0;
+}
+
+.assistant-message .message-content > :last-child {
+  margin-bottom: 0;
+}
+
+.assistant-message .message-content p {
+  margin: 0 0 10px;
+}
+
+.assistant-message .message-content ul,
+.assistant-message .message-content ol {
+  margin: 0 0 10px;
+  padding-left: 22px;
+}
+
+.assistant-message .message-content li {
+  margin-bottom: 4px;
+}
+
+.assistant-message .message-content h1,
+.assistant-message .message-content h2,
+.assistant-message .message-content h3 {
+  margin: 14px 0 8px;
+}
+
+.assistant-message .message-content code {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #eeedf6;
+}
+
+.assistant-message .message-content pre {
+  margin: 0 0 10px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: #eeedf6;
+}
+
+.assistant-message .message-content pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.assistant-message .message-content blockquote {
+  margin: 0 0 10px;
+  padding-left: 12px;
+  border-left: 3px solid #cfcdf0;
+}
+
+.assistant-message .message-content table {
+  width: 100%;
+  margin-bottom: 10px;
+  border-collapse: collapse;
+}
+
+.assistant-message .message-content th,
+.assistant-message .message-content td {
+  padding: 6px 10px;
+  border: 1px solid #dcdce6;
+  text-align: left;
 }

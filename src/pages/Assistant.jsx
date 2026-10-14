@@ -1,116 +1,266 @@
+import { useEffect, useRef, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import remarkBreaks from "remark-breaks";
+import toast from "react-hot-toast";
+import { askAssistant, getThreadMessages, getThreads } from "../api/assistant";
 
-import { useState } from "react"
+const GREETING =
+  "Hello. I can help you understand plagiarism reports, similarity scores, and academic writing concerns.";
 
-const initialChats = [
-  {
-    id: 1,
-    title: "Understanding similarity scores",
+const NEW_TITLE = "New conversation";
+
+function createChat() {
+  const id = `draft-${Date.now()}`;
+
+  return {
+    id,
+    threadId: null,
+    title: NEW_TITLE,
+    loaded: true,
+    loading: false,
     messages: [
       {
-        id: 1,
+        id: `${id}-greeting`,
         sender: "assistant",
-        text: "Hello. I can help you understand plagiarism reports, similarity scores, and academic writing concerns.",
+        text: GREETING,
       },
     ],
-  },
-  {
-    id: 2,
-    title: "Academic writing help",
-    messages: [
-      {
-        id: 2,
-        sender: "assistant",
-        text: "How can I help with your academic writing?",
-      },
-    ],
-  },
-]
+  };
+}
 
 function createChatTitle(text) {
-  const title = text.trim().replace(/\s+/g, " ")
+  const title = text.trim().replace(/\s+/g, " ");
 
-  return title.length > 30
-    ? `${title.slice(0, 30)}...`
-    : title
+  return title.length > 30 ? `${title.slice(0, 30)}...` : title;
+}
+
+function errorMessage(error, fallback) {
+  return error?.response?.data?.message || error?.message || fallback;
+}
+
+function normalizeReply(text) {
+  return text.replace(/\\n/g, "\n");
+}
+
+function timeOf(value) {
+  const time = new Date(
+    value?.updated_at ||
+      value?.updatedAt ||
+      value?.created_at ||
+      value?.createdAt ||
+      0,
+  ).getTime();
+
+  return Number.isNaN(time) ? 0 : time;
+}
+
+function threadToChat(thread) {
+  const threadId = thread.id || thread._id || thread.threadId;
+
+  return {
+    id: threadId,
+    threadId,
+    title: thread.title || NEW_TITLE,
+    loaded: false,
+    loading: false,
+    messages: [],
+  };
+}
+
+function toMessages(rows) {
+  return [...rows]
+    .sort((a, b) => timeOf(a) - timeOf(b))
+    .map((row, index) => ({
+      id: row.id || row._id || `${index}-${row.role}`,
+      sender: row.role === "user" ? "user" : "assistant",
+      text:
+        row.role === "user"
+          ? String(row.content ?? "")
+          : normalizeReply(String(row.content ?? "")),
+    }));
 }
 
 export default function Assistant() {
-  const [chats, setChats] = useState(initialChats)
-  const [activeChatId, setActiveChatId] = useState(initialChats[0].id)
-  const [message, setMessage] = useState("")
+  const [chats, setChats] = useState(() => [createChat()]);
+  const [activeChatId, setActiveChatId] = useState(null);
+  const [message, setMessage] = useState("");
+  const [sendingChatId, setSendingChatId] = useState(null);
+  const [historyLoading, setHistoryLoading] = useState(true);
 
-  const activeChat = chats.find(
-    (chat) => chat.id === activeChatId
-  )
+  const messagesEndRef = useRef(null);
+
+  const currentChatId = activeChatId ?? chats[0]?.id;
+
+  const activeChat = chats.find((chat) => chat.id === currentChatId);
+
+  const isSending = sendingChatId === currentChatId;
+  const isLoadingChat = Boolean(activeChat?.loading);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadHistory() {
+      try {
+        const threads = await getThreads();
+
+        if (!active) return;
+
+        const savedChats = [...threads]
+          .sort((a, b) => timeOf(b) - timeOf(a))
+          .map(threadToChat)
+          .filter((chat) => chat.threadId);
+
+        setChats((currentChats) => {
+          const knownThreadIds = new Set(
+            currentChats.map((chat) => chat.threadId).filter(Boolean),
+          );
+
+          return [
+            ...currentChats,
+            ...savedChats.filter((chat) => !knownThreadIds.has(chat.threadId)),
+          ];
+        });
+      } catch (error) {
+        if (active) {
+          toast.error(errorMessage(error, "Unable to load your chat history."));
+        }
+      } finally {
+        if (active) setHistoryLoading(false);
+      }
+    }
+
+    loadHistory();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({
+      behavior: "smooth",
+    });
+  }, [activeChat?.messages.length, isSending, isLoadingChat]);
+
+  function updateChat(chatId, updater) {
+    setChats((currentChats) =>
+      currentChats.map((chat) => (chat.id === chatId ? updater(chat) : chat)),
+    );
+  }
+
+  async function handleSelectChat(chat) {
+    setActiveChatId(chat.id);
+
+    if (!chat.threadId || chat.loaded || chat.loading) {
+      return;
+    }
+
+    updateChat(chat.id, (current) => ({
+      ...current,
+      loading: true,
+    }));
+
+    try {
+      const rows = await getThreadMessages(chat.threadId);
+
+      updateChat(chat.id, (current) => ({
+        ...current,
+        loaded: true,
+        loading: false,
+        messages: toMessages(rows),
+      }));
+    } catch (error) {
+      updateChat(chat.id, (current) => ({
+        ...current,
+        loading: false,
+      }));
+
+      toast.error(errorMessage(error, "Unable to load this conversation."));
+    }
+  }
 
   function handleNewChat() {
-    const id = Date.now()
+    const chat = createChat();
 
-    setChats((currentChats) => [
-      {
-        id,
-        title: "New conversation",
+    setChats((currentChats) => [chat, ...currentChats]);
+    setActiveChatId(chat.id);
+    setMessage("");
+  }
+
+  async function sendMessage() {
+    const question = message.trim();
+
+    if (!question || !activeChat || isSending || isLoadingChat) {
+      return;
+    }
+
+    const chatId = activeChat.id;
+    const threadId = activeChat.threadId;
+
+    updateChat(chatId, (chat) => ({
+      ...chat,
+      title: chat.title === NEW_TITLE ? createChatTitle(question) : chat.title,
+      messages: [
+        ...chat.messages,
+        {
+          id: `user-${Date.now()}`,
+          sender: "user",
+          text: question,
+        },
+      ],
+    }));
+
+    setMessage("");
+    setSendingChatId(chatId);
+
+    try {
+      const data = await askAssistant(question, threadId);
+
+      const reply = normalizeReply(String(data?.response ?? "").trim());
+
+      updateChat(chatId, (chat) => ({
+        ...chat,
+        threadId: data?.threadId || chat.threadId,
         messages: [
+          ...chat.messages,
           {
-            id: id + 1,
+            id: `assistant-${Date.now()}`,
             sender: "assistant",
-            text: "Hello. What would you like to know about plagiarism or academic writing?",
+            text: reply || "The assistant did not return a response.",
           },
         ],
-      },
-      ...currentChats,
-    ])
-
-    setActiveChatId(id)
-    setMessage("")
+      }));
+    } catch (error) {
+      toast.error(
+        errorMessage(error, "Unable to get a response from the assistant."),
+      );
+    } finally {
+      setSendingChatId(null);
+    }
   }
 
   function handleSubmit(event) {
-    event.preventDefault()
+    event.preventDefault();
+    sendMessage();
+  }
 
-    const trimmedMessage = message.trim()
-
-    if (!trimmedMessage || !activeChat) return
-
-    const timestamp = Date.now()
-
-    setChats((currentChats) =>
-      currentChats.map((chat) => {
-        if (chat.id !== activeChatId) return chat
-
-        return {
-          ...chat,
-          title:
-            chat.title === "New conversation"
-              ? createChatTitle(trimmedMessage)
-              : chat.title,
-          messages: [
-            ...chat.messages,
-            {
-              id: timestamp,
-              sender: "user",
-              text: trimmedMessage,
-            },
-            {
-              id: timestamp + 1,
-              sender: "assistant",
-              text: "This is a demo response. The AI service will be connected later.",
-            },
-          ],
-        }
-      })
-    )
-
-    setMessage("")
+  function handleKeyDown(event) {
+    if (
+      event.key === "Enter" &&
+      !event.shiftKey &&
+      !event.nativeEvent.isComposing &&
+      event.keyCode !== 229
+    ) {
+      event.preventDefault();
+      sendMessage();
+    }
   }
 
   return (
     <main className="assistant-page">
       <div className="assistant-workspace">
-        <aside
-          className="conversation-history"
-          aria-label="Chat history"
-        >
+        <aside className="conversation-history" aria-label="Chat history">
           <div className="conversation-history-header">
             <h1>Conversations</h1>
 
@@ -124,7 +274,7 @@ export default function Assistant() {
           </div>
 
           <p className="conversation-history-label">
-            Chat history
+            {historyLoading ? "Loading history..." : "Chat history"}
           </p>
 
           <div className="conversation-list">
@@ -132,12 +282,12 @@ export default function Assistant() {
               <button
                 key={chat.id}
                 className={
-                  chat.id === activeChatId
+                  chat.id === currentChatId
                     ? "conversation-item active"
                     : "conversation-item"
                 }
                 type="button"
-                onClick={() => setActiveChatId(chat.id)}
+                onClick={() => handleSelectChat(chat)}
               >
                 <span>{chat.title}</span>
               </button>
@@ -156,14 +306,19 @@ export default function Assistant() {
             </div>
 
             <span className="assistant-mode">
-              Demo mode
+              {isSending ? "Thinking..." : "Online"}
             </span>
           </header>
 
-          <div
-            className="assistant-messages"
-            aria-live="polite"
-          >
+          <div className="assistant-messages" aria-live="polite">
+            {isLoadingChat && (
+              <article className="assistant-message bot-message">
+                <span className="message-sender">PDS Assistant</span>
+
+                <p>Loading conversation...</p>
+              </article>
+            )}
+
             {activeChat?.messages.map((item) => (
               <article
                 key={item.id}
@@ -174,46 +329,57 @@ export default function Assistant() {
                 }
               >
                 <span className="message-sender">
-                  {item.sender === "user"
-                    ? "You"
-                    : "PDS Assistant"}
+                  {item.sender === "user" ? "You" : "PDS Assistant"}
                 </span>
 
-                <p>{item.text}</p>
+                {item.sender === "user" ? (
+                  <p>{item.text}</p>
+                ) : (
+                  <div className="message-content">
+                    <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]}>
+                      {item.text}
+                    </ReactMarkdown>
+                  </div>
+                )}
               </article>
             ))}
+
+            {isSending && (
+              <article className="assistant-message bot-message">
+                <span className="message-sender">PDS Assistant</span>
+
+                <p>Thinking...</p>
+              </article>
+            )}
+
+            <div ref={messagesEndRef} />
           </div>
 
-          <form
-            className="assistant-message-form"
-            onSubmit={handleSubmit}
-          >
-            <label
-              className="sr-only"
-              htmlFor="assistant-message"
-            >
+          <form className="assistant-message-form" onSubmit={handleSubmit}>
+            <label className="sr-only" htmlFor="assistant-message">
               Message
             </label>
 
             <textarea
               id="assistant-message"
               value={message}
-              onChange={(event) =>
-                setMessage(event.target.value)
-              }
+              onChange={(event) => setMessage(event.target.value)}
+              onKeyDown={handleKeyDown}
               placeholder="Ask a question..."
               rows={2}
+              disabled={isSending || isLoadingChat}
             />
 
             <button
               className="primary-button"
               type="submit"
+              disabled={isSending || isLoadingChat || !message.trim()}
             >
-              Send
+              {isSending ? "Sending..." : "Send"}
             </button>
           </form>
         </section>
       </div>
     </main>
-  )
+  );
 }
