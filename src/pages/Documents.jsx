@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
   analyzeDocument,
@@ -92,7 +93,99 @@ function getErrorMessage(error, fallback) {
   );
 }
 
+function AnalysisDialog({ analysis, onClose, onViewReport }) {
+  const isRunning = analysis.status === "running";
+
+  useEffect(() => {
+    if (isRunning) return undefined;
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") onClose();
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isRunning, onClose]);
+
+  return (
+    <div
+      className="analysis-backdrop"
+      onClick={(event) => {
+        if (!isRunning && event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div
+        className="analysis-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="analysis-title"
+        aria-describedby="analysis-description"
+      >
+        {isRunning ? (
+          <span className="analysis-spinner" aria-hidden="true" />
+        ) : (
+          <span className="analysis-icon" aria-hidden="true">
+            <svg
+              width="28"
+              height="28"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="m5 12.5 4.5 4.5L19 7.5" />
+            </svg>
+          </span>
+        )}
+
+        <h2 id="analysis-title">
+          {isRunning ? "Running PDS check..." : "Your report is ready"}
+        </h2>
+
+        <p id="analysis-description">
+          {isRunning ? (
+            <>
+              Checking <strong>{analysis.name}</strong> for plagiarism. This can
+              take a moment.
+            </>
+          ) : (
+            <>
+              The plagiarism check for <strong>{analysis.name}</strong> is
+              complete. You can open the report now or come back to it later
+              from Reports.
+            </>
+          )}
+        </p>
+
+        {!isRunning && (
+          <div className="analysis-actions">
+            <button
+              className="analysis-secondary"
+              type="button"
+              onClick={onClose}
+            >
+              Later
+            </button>
+
+            <button
+              className="primary-button"
+              type="button"
+              onClick={onViewReport}
+              autoFocus
+            >
+              View report
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function Documents() {
+  const navigate = useNavigate();
   const fileInputRef = useRef(null);
   const actionMenuRef = useRef(null);
   const [documents, setDocuments] = useState([]);
@@ -101,7 +194,7 @@ export default function Documents() {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
-  const [analyzingId, setAnalyzingId] = useState(null);
+  const [analysis, setAnalysis] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -196,25 +289,35 @@ export default function Documents() {
       setUploading(false);
     }
   }
-  
-  async function handleAnalyze(id) {
-    if (!id) {
+
+  async function handleAnalyze(document) {
+    if (!document?.id) {
       toast.error("This document has no valid ID");
       return;
     }
 
+    setOpenMenuId(null);
+    setAnalysis({ status: "running", id: document.id, name: document.name });
+
     try {
-      setAnalyzingId(id);
-      setOpenMenuId(null);
-      await analyzeDocument(id);
-      toast.success("Plagiarism analysis started successfully");
+      await analyzeDocument(document.id);
+
+      setAnalysis({ status: "ready", id: document.id, name: document.name });
     } catch (error) {
+      setAnalysis(null);
+
       toast.error(
         getErrorMessage(error, "Unable to start plagiarism analysis."),
       );
-    } finally {
-      setAnalyzingId(null);
     }
+  }
+
+  function handleViewReport() {
+    const id = analysis?.id;
+
+    setAnalysis(null);
+
+    if (id) navigate(`/reports/${id}`);
   }
 
   async function handleDelete(id) {
@@ -329,12 +432,10 @@ export default function Documents() {
                       <button
                         className="analyze-document-button"
                         type="button"
-                        disabled={analyzingId === document.id}
-                        onClick={() => handleAnalyze(document.id)}
+                        disabled={analysis?.status === "running"}
+                        onClick={() => handleAnalyze(document)}
                       >
-                        {analyzingId === document.id
-                          ? "Analyzing..."
-                          : "Run PDS check"}
+                        Run PDS check
                       </button>
 
                       <button
@@ -355,6 +456,14 @@ export default function Documents() {
           )}
         </div>
       </section>
+
+      {analysis && (
+        <AnalysisDialog
+          analysis={analysis}
+          onClose={() => setAnalysis(null)}
+          onViewReport={handleViewReport}
+        />
+      )}
     </main>
   );
 }
