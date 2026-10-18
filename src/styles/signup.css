@@ -32,11 +32,8 @@
   line-height: 1.6;
 }
 
-.auth-card {
-  grid-column: 2;
-  align-self: center;
-  justify-self: center;
-  width: min(calc(100% - 48px), 430px);
+.auth-card,
+.verification-card {
   padding: 38px;
   border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 20px;
@@ -45,7 +42,15 @@
   backdrop-filter: blur(14px);
 }
 
-.auth-card h2 {
+.auth-card {
+  grid-column: 2;
+  align-self: center;
+  justify-self: center;
+  width: min(calc(100% - 48px), 430px);
+}
+
+.auth-card h2,
+.verification-card h1 {
   margin: 0 0 8px;
   color: #20212d;
   font-size: 30px;

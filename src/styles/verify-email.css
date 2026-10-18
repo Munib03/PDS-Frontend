@@ -1,0 +1,46 @@
+.auth-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+}
+
+.verification-card {
+  width: min(100%, 430px);
+}
+
+.verification-card .auth-subtitle {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.verification-card .auth-subtitle strong {
+  color: #20212d;
+}
+
+.verification-card .auth-form input {
+  text-align: center;
+  font-size: 20px;
+  letter-spacing: 6px;
+}
+
+.verification-card .auth-form input::placeholder {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+.back-button {
+  display: block;
+  width: 100%;
+  margin-top: 18px;
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  color: #302b72;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.back-button:hover {
+  text-decoration: underline;
+}
