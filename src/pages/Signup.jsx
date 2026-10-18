@@ -1,26 +1,9 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { registerUser } from "../api/auth";
-
-function EyeIcon({ hidden }) {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
-      <circle cx="12" cy="12" r="3" />
-      {hidden && <path d="M4 4l16 16" />}
-    </svg>
-  );
-}
+import Field from "../components/Field";
+import PasswordInput from "../components/PasswordInput";
+import "../styles/signup.css";
 
 export default function Signup() {
   const navigate = useNavigate();
@@ -30,12 +13,12 @@ export default function Signup() {
     email: "",
     password: "",
   });
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   function handleChange(event) {
-    setForm({ ...form, [event.target.name]: event.target.value });
+    const { name, value } = event.target;
+    setForm((current) => ({ ...current, [name]: value }));
   }
 
   async function handleSubmit(event) {
@@ -70,63 +53,47 @@ export default function Signup() {
         <form className="auth-form" onSubmit={handleSubmit}>
           <div className="name-fields">
             <div>
-              <label htmlFor="firstname">First name</label>
-              <input
+              <Field
+                label="First name"
                 id="firstname"
-                placeholder="Hedayatullah"
                 name="firstname"
+                placeholder="Hedayatullah"
                 value={form.firstname}
                 onChange={handleChange}
-                required
               />
             </div>
             <div>
-              <label htmlFor="lastname">Last name</label>
-              <input
+              <Field
+                label="Last name"
                 id="lastname"
-                placeholder="Yamin"
                 name="lastname"
+                placeholder="Yamin"
                 value={form.lastname}
                 onChange={handleChange}
-                required
               />
             </div>
           </div>
 
-          <label htmlFor="signup-email">Email</label>
-          <input
+          <Field
+            label="Email"
             id="signup-email"
             name="email"
             type="email"
             placeholder="someone@example.com"
             value={form.email}
             onChange={handleChange}
-            required
           />
 
           <label htmlFor="signup-password">Password</label>
-          <div className="password-field">
-            <input
-              id="signup-password"
-              placeholder="**********"
-              name="password"
-              type={showPassword ? "text" : "password"}
-              value={form.password}
-              onChange={handleChange}
-              minLength={8}
-              required
-            />
-
-            <button
-              className="password-toggle"
-              type="button"
-              onClick={() => setShowPassword((current) => !current)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
-              aria-pressed={showPassword}
-            >
-              <EyeIcon hidden={!showPassword} />
-            </button>
-          </div>
+          <PasswordInput
+            id="signup-password"
+            name="password"
+            placeholder="**********"
+            value={form.password}
+            onChange={handleChange}
+            minLength={8}
+            required
+          />
 
           {error && <p className="form-error">{error}</p>}
 

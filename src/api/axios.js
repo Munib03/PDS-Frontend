@@ -11,8 +11,6 @@ api.interceptors.request.use((config) => {
     config.headers.Authorization = `Bearer ${token}`
   }
 
-  // JSON is only the default for normal requests.
-  // FormData must remain multipart/form-data with Axios's boundary.
   if (config.data instanceof FormData) {
     delete config.headers["Content-Type"]
     delete config.headers["content-type"]

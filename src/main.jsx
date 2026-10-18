@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import { Toaster } from "react-hot-toast";
 import AppRouter from "./routers/AppRouter";
 import "./index.css";
+import "./styles/base.css";
+import "./styles/shared.css"
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
