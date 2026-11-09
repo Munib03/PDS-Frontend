@@ -4,6 +4,7 @@ import remarkGfm from "remark-gfm";
 import remarkBreaks from "remark-breaks";
 import toast from "react-hot-toast";
 import { askAssistant, getThreadMessages, getThreads } from "../api/assistant";
+import '../styles/assistant.css';
 
 const GREETING =
   "Hello. I can help you understand plagiarism reports, similarity scores, and academic writing concerns.";
