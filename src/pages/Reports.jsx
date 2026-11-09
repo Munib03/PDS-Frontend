@@ -3,6 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { getDocuments } from "../api/documents";
 import { getAllReports, getDocumentReport } from "../api/reports";
+import '../styles/report.css';
+
 
 function arrayFrom(response) {
   if (Array.isArray(response)) return response;

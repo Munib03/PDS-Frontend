@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import useAuthStore from "../stores/authStore";
 import { getCurrentUser, updateProfile } from "../api/users";
+import '../styles/profile.css';
+
 
 const FIELDS = ["firstname", "lastname"];
 
