@@ -4,6 +4,8 @@ import useAuthStore from "../stores/authStore";
 import { getDocuments } from "../api/documents";
 import { getAllReports } from "../api/reports";
 import { getThreads } from "../api/assistant";
+import '../styles/dashboard.css';
+
 
 function arrayFrom(response) {
   if (Array.isArray(response)) return response;
