@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { verifyEmail } from "../api/auth";
 import useAuthStore from "../stores/authStore";
 import Field from "../components/Field";
-import "../styles/signup.css";
+import "../styles/signupAndLogin.css";
 import "../styles/verify-email.css";
 
 export default function VerifyEmail() {

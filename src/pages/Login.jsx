@@ -4,7 +4,7 @@ import { loginUser } from "../api/auth";
 import useAuthStore from "../stores/authStore";
 import Field from "../components/Field";
 import PasswordInput from "../components/PasswordInput";
-import "../styles/signup.css";
+import "../styles/signupAndLogin.css";
 
 export default function Login() {
   const navigate = useNavigate();

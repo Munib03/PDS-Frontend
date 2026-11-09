@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { registerUser } from "../api/auth";
 import Field from "../components/Field";
 import PasswordInput from "../components/PasswordInput";
-import "../styles/signup.css";
+import "../styles/signupAndLogin.css";
 
 export default function Signup() {
   const navigate = useNavigate();
