@@ -7,6 +7,9 @@ import {
   getDocuments,
   uploadDocument,
 } from "../api/documents";
+import '../styles/document.css';
+
+
 
 function formatDate(value) {
   if (!value) return "—";
